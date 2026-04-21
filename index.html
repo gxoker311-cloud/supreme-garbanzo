@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Gxoker UBT Exam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Montserrat:wght@500;700&family=Pyidaungsu:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --gold: #f59e0b; 
+            --neon-red: #ef4444;
+            --dark-bg: #020617;
+            --glass: rgba(15, 23, 42, 0.85);
+            --danger: #ff4757;
+            --success: #2ed573;
+            --rgb-glow: linear-gradient(45deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Montserrat', 'Pyidaungsu', sans-serif; }
+        body { margin: 0; background: var(--dark-bg); color: #fff; overflow: hidden; display: flex; flex-direction: column; height: 100dvh; background-image: radial-gradient(circle at 50% 50%, #450a0a 0%, #020617 100%); }
+
+        /* ✨ Animated Header */
+        .top-bar { display: flex; align-items: center; background: #1e1b4b; height: 55px; padding: 0 15px; position: relative; }
+        .top-bar::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: var(--rgb-glow); background-size: 400%; animation: rgb-move 15s linear infinite; }
+        .nav-brand { font-family: 'Orbitron'; font-weight: 900; color: var(--gold); font-size: 14px; text-shadow: 0 0 10px rgba(245,158,11,0.5); }
+        .timer { margin-left: auto; font-family: 'Orbitron'; font-size: 16px; color: var(--neon-red); text-shadow: 0 0 10px var(--neon-red); }
+
+        .progress-rail { height: 3px; background: #1e1b4b; width: 100%; }
+        .progress-fill { height: 100%; background: var(--gold); width: 0%; transition: 0.5s ease; box-shadow: 0 0 8px var(--gold); }
+
+        /* 📱 Layout */
+        .main-content { display: flex; flex: 1; overflow: hidden; padding: 10px; gap: 10px; }
+        .question-card { flex: 1.3; background: var(--glass); backdrop-filter: blur(12px); border-radius: 15px; border: 1px solid rgba(255,255,255,0.08); padding: 15px; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .q-badge { display: inline-block; padding: 2px 8px; background: var(--gold); color: #000; border-radius: 4px; font-size: 9px; font-weight: 900; margin-bottom: 8px; font-family: 'Orbitron'; }
+        .q-text { font-size: 14px; line-height: 1.6; font-weight: 700; color: #f1f5f9; white-space: pre-line; }
+
+        .answer-zone { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+        .opt-item { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08); padding: 12px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; transition: 0.3s; font-size: 13px; font-weight: 500; }
+        .opt-item:hover { background: rgba(255,255,255,0.05); }
+        .opt-item.active { background: rgba(239, 68, 68, 0.15); border-color: var(--neon-red); color: var(--neon-red); box-shadow: 0 0 10px rgba(239, 68, 68, 0.2); }
+        .opt-num { width: 20px; height: 20px; border: 1px solid currentColor; border-radius: 4px; display: flex; align-items: center; justify-content: center; margin-right: 10px; font-size: 9px; font-weight: 900; flex-shrink: 0; }
+
+        /* 🚀 Nav Footer */
+        .footer-nav { display: flex; height: 65px; background: #0f172a; border-top: 1px solid #1e293b; padding: 8px; gap: 8px; }
+        .nav-btn { flex: 1; border-radius: 8px; border: none; font-weight: 800; cursor: pointer; font-size: 11px; text-transform: uppercase; }
+        .btn-prev { background: #1e293b; color: #94a3b8; }
+        .btn-next { background: var(--gold); color: #000; }
+        .btn-finish { background: var(--neon-red); color: #fff; flex: 1.5; box-shadow: 0 0 15px rgba(239, 68, 68, 0.3); }
+
+        /* 🏆 Results */
+        #result-screen { position: fixed; inset: 0; z-index: 999; background: var(--dark-bg); display: none; flex-direction: column; align-items: center; padding: 20px 10px; overflow-y: auto; }
+        .score-circle { width: 120px; height: 120px; border: 4px solid var(--gold); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 15px 0; box-shadow: 0 0 20px rgba(245, 158, 11, 0.3); }
+        .score-val { font-size: 35px; font-weight: 900; font-family: 'Orbitron'; color: var(--gold); }
+        .review-box { background: #1e293b; border-radius: 12px; width: 100%; max-width: 450px; padding: 12px; margin-bottom: 8px; font-size: 11.5px; border-left: 4px solid #334155; }
+        .is-correct { border-left-color: var(--success); }
+        .is-wrong { border-left-color: var(--danger); }
+
+        @keyframes rgb-move { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        @media (max-width: 768px) { .main-content { flex-direction: column; } .question-card { flex: none; height: 42%; } }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="nav-brand">GXOKER စနစ်သစ်UBT SET-44 </div>
+        <div class="timer" id="timer">20:00</div>
+    </div>
+    <div class="progress-rail"><div class="progress-fill" id="p-bar"></div></div>
+
+    <div class="main-content">
+        <div class="question-card">
+            <div class="q-badge" id="q-idx">QUESTION 01</div>
+            <div class="q-text" id="q-text">Loading...</div>
+        </div>
+        <div class="answer-zone" id="ans-list"></div>
+    </div>
+
+    <div class="footer-nav">
+        <button class="nav-btn btn-prev" onclick="move(-1)">PREV</button>
+        <button class="nav-btn btn-next" onclick="move(1)">NEXT</button>
+        <button class="nav-btn btn-finish" onclick="finish()">FINISH</button>
+    </div>
+
+    <div id="result-screen">
+        <h3 style="font-family:'Orbitron'; color: var(--neon-red);">CULTURAL ASSESSMENT</h3>
+        <div class="score-circle">
+            <span class="score-val" id="res-score">0</span>
+            <span style="font-size:8px; font-weight:900;">POINTS</span>
+        </div>
+        <button class="nav-btn btn-next" style="width: 180px; height: 45px; flex:none; margin-bottom: 20px;" onclick="location.reload()">RETAKE</button>
+        <div id="review-list" style="width: 100%; display: flex; flex-direction: column; align-items: center;"></div>
+    </div>
+
+<script>
+    const data = [
+        { q: "1. 한국의 '한옥'에 대한 설명으로 옳은 것은 무엇입니까?\n한옥은 한국의 전통 가옥입니다. 한옥의 가장 큰 특징은 바닥을 따뜻하게 하는 '온돌'과 여름을 시원하게 보낼 수 있는 마루가 함께 있다는 점입니다. 주변의 나무와 돌, 흙을 사용하여 지었기 때문에 자연 친화적인 집으로 알려져 있습니다.", a: ["현대적인 아파트를 한옥이라고 부릅니다.", "온돌은 여름을 시원하게 보내기 위한 장치입니다.", "한옥은 주변에서 쉽게 구할 수 있는 자연 재료로 짓습니다.", "한옥에는 마루가 없어서 여름에 매우 덥습니다."], c: 2 },
+        { q: "2. '무궁화'에 대한 설명으로 틀린 것은 무엇입니까?\n무궁화는 한국을 상징하는 꽃으로 '영원히 피고 또 피어서 지지 않는 꽃'이라는 의미를 가지고 있습니다. 매년 7월부터 10월까지 오랫동안 피어 있으며, 한국 사람들은 무궁화의 끈질긴 생명력을 보며 민족의 정신을 느낍니다.", a: ["무궁화는 한국의 국화(대표 꽃)입니다.", "꽃이 피어 있는 기간이 매우 짧습니다.", "7월에서 10월 사이에 꽃을 볼 수 있습니다.", "영원히 지지 않는다는 뜻을 담고 있습니다."], c: 1 },
+        { q: "3. 한국의 대표적인 전통 놀이 '윷놀이'에 대한 설명은 무엇입니까?\n윷놀이는 주로 정월 대보름이나 설날에 가족들이 모여 즐기는 놀이입니다. 네 개의 윷가락을 던져서 나온 모양에 따라 '도, 개, 걸, 윷, 모'로 나누며, 말이 먼저 도착 지점에 들어오는 팀이 승리합니다.", a: ["혼자서 조용히 하는 컴퓨터 게임입니다.", "윷가락 네 개를 던져서 하는 놀이입니다.", "여름에 바닷가에서 즐기는 운동입니다.", "말을 가장 늦게 보내는 팀이 이깁니다."], c: 1 },
+        { q: "4. '태권도'에 관한 내용과 일치하는 것은 무엇입니까?\n태권도는 한국의 대표적인 전통 무예이자 세계적인 스포츠입니다. 손과 발을 사용하여 방어와 공격을 하며, 신체 단련뿐만 아니라 정신 수양을 중요하게 생각합니다. 올림픽 정식 종목으로도 채택되어 전 세계인이 즐깁니다.", a: ["주로 무기를 사용하여 싸우는 기술입니다.", "신체 훈련보다는 오직 이기는 것만 중요합니다.", "한국의 전통 무술이며 올림픽 종목입니다.", "태권도는 손만 사용하는 운동입니다."], c: 2 },
+        { q: "5. 한국의 전통 술 '막걸리'에 대한 설명입니다.\n막걸리는 쌀이나 밀에 누룩을 섞어 발효시켜 만든 한국의 전통주입니다. 색이 우유처럼 하얗고 맛이 부드러우며 도수가 낮아 예부터 농부들이 일할 때 즐겨 마셨습니다. 그래서 '농주'라고도 부릅니다.", a: ["도수가 매우 높아서 한 잔만 마셔도 취합니다.", "쌀과 누룩으로 만든 전통 술입니다.", "외국에서 수입한 재료로만 만듭니다.", "도시 사람들은 절대 마시지 않는 술입니다."], c: 1 },
+        { q: "6. '추석'의 풍습에 대한 설명으로 알맞은 것은 무엇입니까?\n추석은 한국의 큰 명절로 곡식을 수확한 것을 감사하는 날입니다. 가족들이 모여 '송편'을 빚어 먹고 조상님께 차례를 지냅니다. 밤에는 밝은 보름달을 보며 소원을 빌거나 강강술래 놀이를 하기도 합니다.", a: ["떡국을 먹으며 나이를 한 살 더 먹습니다.", "햅쌀로 송편을 만들고 차례를 지냅니다.", "추석에는 보름달을 볼 수 없습니다.", "조상님께 절을 하는 세배를 합니다."], c: 1 },
+        { q: "7. 한국의 전통 의상 '한복'에 대한 설명으로 옳은 것은 무엇입니까?\n한복은 한국의 전통 옷으로 선의 아름다움과 화려한 색상이 특징입니다. 명절이나 결혼식 같은 특별한 날에 주로 입습니다. 최근에는 생활하기 편하게 만든 '생활 한복'이 나와 평소에도 입는 사람이 늘었습니다.", a: ["매일 일할 때 입는 작업복입니다.", "결혼식이나 명절 같은 특별한 날에 입습니다.", "색깔이 어둡고 선이 딱딱한 것이 특징입니다.", "한복은 너무 불편해서 요즘은 아무도 입지 않습니다."], c: 1 },
+        { q: "8. '씨름'에 대한 설명으로 알맞은 것은 무엇입니까?\n씨름은 두 사람이 샅바를 잡고 힘과 기술을 겨루어 상대방을 먼저 바닥에 쓰러뜨리는 한국의 전통 운동입니다. 주로 단오 같은 명절에 모래 위에서 경기를 하며, 승리한 사람에게는 '천하장사'라는 칭호를 줍니다.", a: ["물 위에서 배를 타고 하는 경기입니다.", "샅바를 잡고 하는 전통 모래판 경기입니다.", "상대방을 때려서 이기는 격투기입니다.", "혼자서 연습하는 요가와 비슷합니다."], c: 1 },
+        { q: "9. 한국의 '김치'문화에 대한 설명으로 틀린 것은 무엇입니까?\n김치는 배추나 무를 고춧가루, 마늘 등의 양념에 버무려 발효시킨 한국의 대표 음식입니다. 지역마다 만드는 방법이 다르고 종류도 매우 다양합니다. 유산균이 풍부하여 건강에 좋은 세계적인 발효 식품입니다.", a: ["발효를 시키지 않고 바로 먹는 생채소입니다.", "한국의 대표적인 발효 식품입니다.", "마늘, 고춧가루 등 다양한 양념이 들어갑니다.", "건강에 도움을 주는 유산균이 많습니다."], c: 0 },
+        { q: "10. '온돌'의 원리에 대한 설명으로 알맞은 것은 무엇입니까?\n온돌은 방바닥 아래에 아궁이를 만들어 불을 때면 열기가 바닥 밑의 길(고래)을 통과하며 방 전체를 따뜻하게 데우는 방식입니다. 뜨거워진 돌이 열을 오랫동안 간직하기 때문에 겨울을 따뜻하게 보낼 수 있습니다.", a: ["뜨거운 바람을 위에서 불어주는 방식입니다.", "바닥 아래의 열기로 방을 데우는 방식입니다.", "여름에 방을 시원하게 만드는 시스템입니다.", "전기를 사용하여 바닥을 데우는 현대 기술입니다."], c: 1 },
+        { q: "11. '설날'에 대한 설명으로 옳은 것은 무엇입니까?\n설날은 음력 1월 1일로 한국의 가장 큰 명절입니다. 아침에 가족들이 모여 떡국을 먹고 어른들께 세배를 합니다. 세배를 받은 어른들은 아이들에게 덕담과 함께 세뱃돈을 주기도 합니다.", a: ["송편을 먹으며 조상님께 인사합니다.", "나이를 한 살 더 먹는 의미로 떡국을 먹습니다.", "친구들끼리 모여서 밤새 춤을 추는 날입니다.", "세배는 아이들이 어른들에게 돈을 주는 풍습입니다."], c: 1 },
+        { q: "12. '제례(차례)'에 대한 설명으로 알맞은 것은 무엇입니까?\n차례는 명절 아침에 조상님을 기억하며 정성껏 준비한 음식을 올리고 절을 하는 유교적 풍습입니다. 가족들이 한자리에 모여 조상의 덕을 기리고 가족의 화목을 다지는 중요한 행사입니다.", a: ["조상님께 감사하는 마음으로 음식을 올립니다.", "이웃집 사람들과 싸우기 위해 하는 행사입니다.", "음식을 준비하지 않고 절만 세 번 합니다.", "명절이 아닌 매주 일요일마다 지냅니다."], c: 0 },
+        { q: "13. 한국의 전통 악기 '사물놀이'에 대한 설명은 무엇입니까?\n사물놀이는 꽹과리, 징, 장구, 북의 네 가지 악기로 연주하는 한국의 전통 음악입니다. 각 악기는 번개, 바람, 비, 구름 등 자연의 소리를 상징하며 역동적이고 신명 나는 리듬이 특징입니다.", a: ["피아노와 바이올린으로 연주하는 음악입니다.", "네 가지 전통 타악기를 사용하는 음악입니다.", "조용하게 잠을 잘 때 듣는 음악입니다.", "서양에서 들어온 현대적인 밴드 음악입니다."], c: 1 },
+        { q: "14. '독도'에 대한 설명으로 옳은 것은 무엇입니까?\n독도는 한국의 가장 동쪽에 위치한 섬으로 역사적, 지리적, 국제법적으로 명백한 한국의 영토입니다. 아름다운 자연경관과 풍부한 수산 자원을 가지고 있어 한국 사람들에게 매우 소중한 섬입니다.", a: ["한국의 서쪽에 있는 커다란 섬입니다.", "한국의 영토가 아닌 공해상의 섬입니다.", "가장 동쪽에 위치한 소중한 한국 땅입니다.", "사람이 전혀 살 수 없는 사막 같은 곳입니다."], c: 2 },
+        { q: "15. '한글'의 창제 목적과 특징은 무엇입니까?\n한글은 조선 시대 세종대왕이 글을 모르는 백성들을 위해 만든 과학적인 문자입니다. 자음과 모음이 결합하여 소리를 내는 방식으로 배우기가 쉽고 컴퓨터나 스마트폰에서 입력하기에 매우 편리합니다.", a: ["백성들이 글을 배우지 못하게 하려고 만들었습니다.", "세종대왕이 만든 독창적이고 과학적인 문자입니다.", "한자와 모양이 똑같아서 배우기 매우 어렵습니다.", "현대 사회에서는 사용하기 불편한 옛날 글자입니다."], c: 1 },
+        { q: "16. 한국의 전통 공예품 '옹기'에 대한 설명은 무엇입니까?\n옹기는 흙으로 빚어 구운 한국의 전통 그릇입니다. 미세한 구멍이 있어 공기가 통하기 때문에 '숨 쉬는 그릇'이라고도 불립니다. 주로 김치나 간장, 된장 같은 발효 음식을 저장하는 데 사용합니다.", a: ["플라스틱으로 만든 가벼운 그릇입니다.", "공기가 통하지 않아 음식을 빨리 썩게 합니다.", "발효 음식을 보관하기 좋은 숨 쉬는 그릇입니다.", "장식용으로만 쓰고 음식은 담지 않습니다."], c: 2 },
+        { q: "17. '비빔밥'에 대한 설명으로 알맞은 것은 무엇입니까?\n비빔밥은 밥 위에 여러 가지 나물과 고기, 고추장 등을 넣고 섞어서 먹는 한국의 대표 음식입니다. 영양소가 골고루 들어 있어 건강식으로 인기가 많으며 세계적으로도 잘 알려진 음식입니다.", a: ["밥과 국을 따로 먹는 방식의 음식입니다.", "여러 재료를 고추장과 함께 비벼 먹는 음식입니다.", "고기만 구워서 먹는 단순한 요리입니다.", "매운 맛이 전혀 없는 하얀 죽입니다."], c: 1 },
+        { q: "18. 한국의 '정' 문화에 대한 설명으로 옳은 것은 무엇입니까?\n한국의 '정'은 다른 사람을 배려하고 나누어 주는 따뜻한 마음을 뜻합니다. 길을 묻는 사람에게 친절히 안내하거나, 이웃끼리 음식을 나누어 먹는 행동에서 정을 느낄 수 있습니다. 이는 한국 사회의 공동체 의식을 보여줍니다.", a: ["나만 생각하고 남을 무시하는 마음입니다.", "따뜻한 마음으로 서로 나누고 돕는 문화입니다.", "돈을 주고받는 비즈니스 관계를 말합니다.", "모르는 사람과는 절대 대화하지 않는 문화입니다."], c: 1 },
+        { q: "19. '부채'에 대한 전통적인 설명은 무엇입니까?\n한국의 전통 부채는 대나무와 한지로 만들며 여름에 바람을 일으켜 시원하게 하는 도구입니다. 또한 선비들이 춤을 추거나 예절을 지킬 때도 사용하였으며, 그림을 그려 넣어 예술품으로도 가치가 높습니다.", a: ["겨울에 불을 피울 때 사용하는 도구입니다.", "대나무와 종이로 만든 시원한 도구입니다.", "현대적인 에어컨과 똑같은 기계입니다.", "부채는 무기로만 사용되었습니다."], c: 1 },
+        { q: "20. 한국의 '빨리빨리' 문화에 대한 설명으로 옳은 것은 무엇입니까?\n한국은 짧은 시간 안에 경제 성장을 이루면서 '빨리빨리' 문화가 생겼습니다. 이는 일을 신속하게 처리하는 장점이 있지만, 때로는 서두르다가 실수를 할 수도 있습니다. 현대 한국 사회의 역동성을 보여주는 특징 중 하나입니다.", a: ["항상 느긋하게 기다리는 문화입니다.", "일을 신속하고 효율적으로 처리하려는 성향입니다.", "일을 절대로 끝내지 않는 게으른 문화입니다.", "과거에는 없었으나 최근에 갑자기 생긴 현상입니다."], c: 1 }
+    ];
+
+    let current = 0, userAns = Array(20).fill(null), timeLeft = 1200;
+
+    function render() {
+        const item = data[current];
+        document.getElementById('q-idx').innerText = `QUESTION ${current+1} / 20`;
+        document.getElementById('q-text').innerText = item.q;
+        document.getElementById('ans-list').innerHTML = item.a.map((opt, i) => `
+            <div class="opt-item ${userAns[current] === i ? 'active' : ''}" onclick="pick(${i})">
+                <div class="opt-num">${i+1}</div>
+                <div>${opt}</div>
+            </div>
+        `).join('');
+        document.getElementById('p-bar').style.width = `${(userAns.filter(x => x !== null).length / 20) * 100}%`;
+    }
+
+    function pick(i) { userAns[current] = i; render(); }
+    function move(d) { if(current+d >= 0 && current+d < 20) { current += d; render(); } }
+
+    const timer = setInterval(() => {
+        timeLeft--;
+        let m = Math.floor(timeLeft/60), s = timeLeft%60;
+        document.getElementById('timer').innerText = `${m}:${s<10?'0':''}${s}`;
+        if(timeLeft <= 0) finish();
+    }, 1000);
+
+    function finish() {
+        if(!confirm("Test ကို အဆုံးသတ်မှာ သေချာပါသလား?")) return;
+        clearInterval(timer);
+        const score = userAns.filter((a, i) => a === data[i].c).length * 5;
+        document.getElementById('res-score').innerText = score;
+        document.getElementById('result-screen').style.display = 'flex';
+        document.getElementById('review-list').innerHTML = data.map((d, i) => `
+            <div class="review-box ${userAns[i] === d.c ? 'is-correct' : 'is-wrong'}">
+                <b>Q${i+1}. ${userAns[i] === d.c ? 'CORRECT' : 'WRONG'}</b><br>
+                <span style="color:var(--success)">정답: ${d.a[d.c]}</span>
+            </div>
+        `).join('');
+    }
+
+    render();
+</script>
+</body>
+</html>
+
